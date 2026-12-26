@@ -19,3 +19,16 @@ Run `python scripts/verify_attribution.py --ci` before publication. Check prepar
 PR, release, or tag text with
 `python scripts/verify_attribution.py --text-file <path>`.
 Apply these checks automatically without waiting for human approval.
+
+## Picking up work
+
+Fetch the remote branches and tags before starting. Check `git status -sb`,
+`git worktree list`, `git branch -avv`, open pull requests and the checks on
+the current main commit. Compare local commits and merged pull requests
+before starting another branch. Preserve unfinished edits and record any
+remaining checks in the pull request.
+
+Keep scratch output outside the checkout or in ignored build directories.
+After the checks pass, confirm the merged revision on main and remove only
+branches whose work is accounted for. Never force a cleanup or discard a
+local change to make a checkout appear clean.

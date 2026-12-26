@@ -95,7 +95,7 @@ commit hook checks pending metadata before a commit is created.
 
 ## Reproduce
 
-Rust 1.98.0 is pinned by `rust-toolchain.toml`. Portable checks need Python 3:
+Rust 1.101.0 is pinned by `rust-toolchain.toml`. Portable checks need Python 3:
 
 ```sh
 python3 scripts/acquire.py

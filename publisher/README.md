@@ -13,7 +13,7 @@ workflow and does not establish independent adoption or crates.io distribution.
 ## Reproduce on Linux
 
 Use the supported x86_64 Linux worker environment with Landlock ABI 3, Rust
-1.98.0, Python 3, GitHub CLI authentication for public attestations, and `strace`.
+1.101.0, Python 3, GitHub CLI authentication for public attestations, and `strace`.
 The acquisition command verifies the immutable release, tag commit, native
 archive length and SHA-256, and constrained build provenance before extraction.
 
