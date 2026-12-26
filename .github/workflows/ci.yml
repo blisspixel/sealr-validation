@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2022, macos-15]
+        os: [ubuntu-24.04, windows-2025, macos-26]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -34,7 +34,7 @@ jobs:
           python3 -m unittest discover -s tests/attribution -p "test_*.py"
           python3 scripts/verify_attribution.py --ci
       - name: Install exact Rust
-        run: rustup toolchain install 1.98.0 --profile minimal --component clippy,rustfmt
+        run: rustup toolchain install 1.101.0 --profile minimal --component clippy,rustfmt
       - name: Acquire exact released project wheels
         run: python3 scripts/acquire.py
       - name: Check formatting
@@ -74,7 +74,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Install exact Rust
-        run: rustup toolchain install 1.98.0 --profile minimal
+        run: rustup toolchain install 1.101.0 --profile minimal
       - name: Acquire exact released project wheels
         run: python3 scripts/acquire.py
       - name: Authenticate native release before extraction
@@ -125,7 +125,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Install exact Rust and required syscall observer
         run: |
-          rustup toolchain install 1.98.0 --profile minimal
+          rustup toolchain install 1.101.0 --profile minimal
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends strace
       - name: Acquire exact wheels and authenticate the native release
