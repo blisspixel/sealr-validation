@@ -4,15 +4,14 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
 import shutil
 import signal
 import subprocess
 import tempfile
 import time
+from pathlib import Path
 
 from install_evidence import REPORT, checkout, provenance
-
 
 ROOT = Path(__file__).resolve().parents[1]
 

@@ -2,9 +2,9 @@
 
 import json
 import os
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import install_evidence as evidence
@@ -12,30 +12,30 @@ import install_evidence as evidence
 
 def sample():
     item = json.loads((evidence.ROOT / "artifacts.json").read_bytes())["artifacts"][0]
-    result = dict(
-        schema="sealr.pypa-wheel-source-example.v1",
-        source_deleted_before_python=True,
-        source_sha256=item["sha256"],
-        artifact_sha256=item["expected"]["artifact_sha256"],
-        installed_files=item["expected"]["plan_entries"] + 1,
-        archive_tree_sha256="1" * 64,
-        install_plan_sha256="2" * 64,
-        realization_sha256="3" * 64,
-    )
-    case = dict(
-        project=item["project"],
-        filename=item["filename"],
-        inspect=dict(result, raw_materialized=False),
-        materialize=dict(result, raw_materialized=True),
-    )
-    return dict(
-        schema=evidence.REPORT,
-        project=item["project"],
-        artifacts=[case],
-        checkout={"commit": "a" * 40},
-        origin={"kind": "local"},
-        native_mismatch_refusals=["worker-version", "worker-target", "worker-abi"],
-    )
+    result = {
+        "schema": "sealr.pypa-wheel-source-example.v1",
+        "source_deleted_before_python": True,
+        "source_sha256": item["sha256"],
+        "artifact_sha256": item["expected"]["artifact_sha256"],
+        "installed_files": item["expected"]["plan_entries"] + 1,
+        "archive_tree_sha256": "1" * 64,
+        "install_plan_sha256": "2" * 64,
+        "realization_sha256": "3" * 64,
+    }
+    case = {
+        "project": item["project"],
+        "filename": item["filename"],
+        "inspect": dict(result, raw_materialized=False),
+        "materialize": dict(result, raw_materialized=True),
+    }
+    return {
+        "schema": evidence.REPORT,
+        "project": item["project"],
+        "artifacts": [case],
+        "checkout": {"commit": "a" * 40},
+        "origin": {"kind": "local"},
+        "native_mismatch_refusals": ["worker-version", "worker-target", "worker-abi"],
+    }
 
 
 class EvidenceTest(unittest.TestCase):
