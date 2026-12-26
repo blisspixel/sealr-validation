@@ -125,9 +125,31 @@ python3 scripts/verify_source.py /tmp/sealr-validation-metadata.json
 ```
 
 The [CI workflow](.github/workflows/ci.yml) contains the exact installer acquisition
-and complete handoff commands. It saves `results/report.json` as a commit-bound
-artifact per project for 30 days. Input copies and installed trees are temporary; the original
-download cache remains available for deliberate reruns.
+and complete handoff commands. Download the artifact for each project within
+30 days. Keep `report.json` and `installation.json` together in a separate
+directory for each project. Neither wheels nor installation trees are needed.
+
+### Check a retained installation report offline
+
+Use a clean checkout of the recorded validation commit. Select the expected
+project yourself. For example, to check the Deepr directory, run
+
+```sh
+python3 scripts/install_evidence.py check /path/to/deepr --project deepr
+```
+
+For a new local run, use `export` instead of `check` once to create the manifest
+beside the report. It refuses to overwrite an existing manifest. Keep each run
+in its own directory. Use `--project all` only for a single combined run.
+Three separate project artifacts each require a separate check.
+
+The checker compares the pinned release, consumer and lockfile hashes, project
+inventory, both installation modes and three expected refusals. It checks the
+report bytes and recorded provenance without contacting GitHub. Timings are
+observations only. A passing check cannot authenticate the producer, prove a
+live rerun or establish independent adoption or runtime compatibility.
+Publisher traces, repeated reads and older reports remain separate. Missing
+historical provenance cannot be reconstructed by exporting an old report.
 
 ## What comes next
 

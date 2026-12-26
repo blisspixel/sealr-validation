@@ -33,6 +33,7 @@ jobs:
         run: |
           python3 -m unittest discover -s tests/attribution -p "test_*.py"
           python3 scripts/verify_attribution.py --ci
+          python3 scripts/test_install_evidence.py
       - name: Install exact Rust
         run: rustup toolchain install 1.101.0 --profile minimal --component clippy,rustfmt
       - name: Acquire exact released project wheels
@@ -107,11 +108,17 @@ jobs:
             --project "${VALIDATION_PROJECT}" \
             --native "/tmp/sealr-validation-native/${package}" \
             --installer-root /tmp/sealr-validation-installer
+      - name: Export and check only this project
+        run: |
+          python3 scripts/install_evidence.py export results --project "$VALIDATION_PROJECT"
+          python3 scripts/install_evidence.py check results --project "$VALIDATION_PROJECT"
       - name: Preserve the measured report
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: downstream-report-${{ matrix.project }}-${{ github.sha }}
-          path: results/report.json
+          path: |
+            results/report.json
+            results/installation.json
           if-no-files-found: error
           retention-days: 30
 

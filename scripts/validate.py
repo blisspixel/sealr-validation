@@ -11,6 +11,8 @@ import subprocess
 import tempfile
 import time
 
+from install_evidence import REPORT, checkout, provenance
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -42,6 +44,7 @@ def main():
     manifest = json.loads((ROOT / "artifacts.json").read_bytes())
     if args.project:
         manifest["artifacts"] = [item for item in manifest["artifacts"] if item["project"] == args.project]
+    identity = checkout()
     reports = []
     negatives = []
     with tempfile.TemporaryDirectory(prefix="sealr-downstream-") as temporary:
@@ -113,9 +116,11 @@ def main():
                 raise RuntimeError(f"Native mismatch affected the source or destination: {label}")
             negatives.append(label)
             print(f"Verified {label} refusal before source consumption or destination effects", flush=True)
+    if checkout() != identity:
+        raise RuntimeError("Validation checkout changed during installation")
     output = ROOT / "results"
     output.mkdir(exist_ok=True)
-    (output / "report.json").write_text(json.dumps({"schema": "sealr.downstream-report.v1", "artifacts": reports, "native_mismatch_refusals": negatives}, indent=2) + "\n", encoding="utf-8")
+    (output / "report.json").write_text(json.dumps({"schema": REPORT, "checkout": identity, "origin": provenance(), "project": args.project or "all", "artifacts": reports, "native_mismatch_refusals": negatives}, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
