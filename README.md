@@ -22,7 +22,9 @@ that boundary. The caller's original is preserved byte for byte.
 A separate synthetic check builds a tiny wheel offline, regenerating RECORD for
 each edit. With and without semantic retention it accepts a control, then checks
 five missing runtime files, missing JavaScript or CSS, and five kinds of build
-debris. Each refusal must reach the content stage after independent verification.
+debris. After independent verification, the pinned wheel planner rejects
+`__pycache__` with `wheel.pycache-payload`. The other eleven refusals must
+reach the content stage and return the exact application code.
 CI records these 26 decisions in `synthetic-content.json` and traces both CSS
 refusals separately from the three released-wheel traces.
 

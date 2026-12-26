@@ -109,9 +109,14 @@ def main(native, output):
             accepted = control(root / mode, example, manifest, verifier, retention)
             failures = []
             for index, (path, failure, data) in enumerate(variants()):
+                # The pinned release rejects cache directories while building the
+                # install plan. Require that precise finding before application policy.
+                cache = "__pycache__" in path.split("/")
                 result = refused_case(
                     root, f"content-{mode}-{index}", example, manifest, verifier, data,
-                    "content", failure, evidence_verified=True, retention=retention,
+                    "wheel-evaluation" if cache else "content", "wheel-denied" if cache else failure,
+                    expected_findings=["wheel.pycache-payload"] if cache else [],
+                    evidence_verified=True, retention=retention,
                     tracer=Path(tracer) if failure == "missing-css" else None,
                     trace_directory=output.parent / "publisher-traces",
                 )
