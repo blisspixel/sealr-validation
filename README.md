@@ -104,7 +104,9 @@ commit hook checks pending metadata before a commit is created.
 
 ## Reproduce
 
-Rust 1.101.0 is pinned by `rust-toolchain.toml`. Portable checks need Python 3:
+The validation crate uses Rust 2024 and requires Rust 1.101. Development and CI
+use 1.101.0. Formatting follows the 2021 style to keep the copied handoff
+byte-for-byte identical to the pinned Sealr release. Portable checks need Python 3.
 
 ```sh
 python3 scripts/acquire.py
