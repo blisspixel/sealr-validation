@@ -19,6 +19,13 @@ both retention choices and ten machine-readable refusals. A bounded merged
 the publisher deletes its private wheel copy after independent evidence
 verification, and no process in the observed tree opens a wheel pathname after
 that boundary. The caller's original is preserved byte for byte.
+A separate synthetic check builds a tiny wheel offline, regenerating RECORD for
+each edit. With and without semantic retention it accepts a control, then checks
+five missing runtime files, missing JavaScript or CSS, and five kinds of build
+debris. Each refusal must reach the content stage after independent verification.
+CI records these 26 decisions in `synthetic-content.json` and traces both CSS
+refusals separately from the three released-wheel traces.
+
 The [first local Alpha.15 observation](publisher/observations/2026-09-13/README.md)
 includes the complete report and three raw traces; it is not a remote CI result.
 
