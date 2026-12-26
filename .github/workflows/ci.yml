@@ -150,12 +150,14 @@ jobs:
             --metadata target/publisher-metadata.json \
             --native "/tmp/sealr-publisher-native/${package}" \
             --report results/publisher-report.json
+          python3 scripts/test_publisher_content.py "/tmp/sealr-publisher-native/${package}" results/synthetic-content.json
       - name: Preserve publisher decisions and bounded source-open traces
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: publisher-report-${{ github.sha }}
           path: |
             results/publisher-report.json
+            results/synthetic-content.json
             results/publisher-traces/*.strace
           if-no-files-found: error
           retention-days: 30

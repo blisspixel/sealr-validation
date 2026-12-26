@@ -286,13 +286,13 @@ def check_failure_report(report, stage, code, source_deleted=False):
 def refused_case(root, label, example, manifest, verifier, content, expected_stage, expected_code,
                  failure_verifier=None, duplicate_wheel=False, missing_source=False,
                  wheel_filename=FILENAME, evidence_verified=False, expected_findings=None,
-                 tracer=None, trace_directory=None):
+                 tracer=None, trace_directory=None, retention=()):
     case = root / label
     case.mkdir()
     source = case / wheel_filename
     source.write_bytes(content)
     wrapper, marker = verifier_wrapper(case, verifier, failure=failure_verifier)
-    arguments = command(example, case / "missing.whl" if missing_source else source, manifest, wrapper)
+    arguments = command(example, case / "missing.whl" if missing_source else source, manifest, wrapper, retention)
     if duplicate_wheel:
         arguments += ["--wheel", str(source)]
     code, stdout, stderr = run(arguments, case, tracer)
