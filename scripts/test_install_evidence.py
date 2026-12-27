@@ -84,9 +84,13 @@ class EvidenceTest(unittest.TestCase):
             lambda r: r["native_mismatch_refusals"].pop(),
             lambda r: r["checkout"].update(commit="b" * 40),
             lambda r: r["artifacts"][0]["inspect"].update(installed_files=0),
-            lambda r: r["artifacts"][0]["inspect"].update(source_deleted_before_python=False),
+            lambda r: r["artifacts"][0]["inspect"].update(
+                source_deleted_before_python=False
+            ),
             lambda r: r["artifacts"][0]["materialize"].update(raw_materialized=False),
-            lambda r: r["artifacts"][0]["materialize"].update(realization_sha256="4" * 64),
+            lambda r: r["artifacts"][0]["materialize"].update(
+                realization_sha256="4" * 64
+            ),
         ):
             doc = sample()
             mutate(doc)
@@ -98,6 +102,7 @@ class EvidenceTest(unittest.TestCase):
             self.assertEqual(evidence.provenance(), {"kind": "local"})
             os.environ.update(
                 GITHUB_ACTIONS="true",
+                GITHUB_JOB="linux-handoff",
                 GITHUB_RUN_ID="12",
                 GITHUB_RUN_ATTEMPT="2",
                 GITHUB_REPOSITORY="blisspixel/sealr-validation",
@@ -106,9 +111,15 @@ class EvidenceTest(unittest.TestCase):
             doc = sample()
             doc["origin"] = evidence.provenance()
         self.assertEqual(
-            evidence.manifest(json.dumps(doc).encode(), "deepr")["origin"]["attempt"], "2"
+            evidence.manifest(json.dumps(doc).encode(), "deepr")["origin"]["attempt"],
+            "2",
         )
-        for field, value in (("run", "13"), ("attempt", "0"), ("sha", "b" * 40)):
+        for field, value in (
+            ("job", "publisher"),
+            ("run", "13"),
+            ("attempt", "0"),
+            ("sha", "b" * 40),
+        ):
             changed = dict(doc, origin=dict(doc["origin"], **{field: value}))
             with self.assertRaises(ValueError):
                 evidence.manifest(json.dumps(changed).encode(), "deepr")

@@ -2,12 +2,10 @@
 
 import argparse
 import ctypes
-from datetime import datetime, timezone
 import hashlib
 import json
 import math
 import os
-from pathlib import Path
 import platform
 import random
 import selectors
@@ -15,12 +13,18 @@ import shutil
 import signal
 import statistics
 import subprocess
+import sys
 import tarfile
 import tempfile
 import time
-
+from datetime import datetime, timezone
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+CONSUMER = ("Cargo.toml", "Cargo.lock", "handoff/stage.rs", "experiments/repeated-reads/main.rs",
+            "experiments/repeated-reads/run.py")
+INPUTS = (*CONSUMER, "artifacts.json", "sealr-release.json", "experiments/retention/path-pins.json",
+          "scripts/bundle.py", "scripts/install_evidence.py")
 CASE_SECONDS = 60
 TOTAL_SECONDS = 300
 OUTPUT_LIMIT = 1024 * 1024
@@ -246,7 +250,12 @@ def main():
         raise OSError(ctypes.get_errno(), "Could not establish the experiment child subreaper")
     args.native, args.binary = args.native.resolve(), args.binary.resolve()
     args.output.mkdir(parents=True, exist_ok=False)
-    report = {"schema": "sealr.repeated-read-experiment.v1", "complete": False,
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from install_evidence import checkout, provenance
+
+    identity = checkout(INPUTS)
+    report = {"schema": "sealr.repeated-read-experiment.v2", "complete": False,
+              "checkout": identity, "origin": provenance(),
               "observed_at": datetime.now(timezone.utc).isoformat(), "project": "deepr",
               "bounds": {"case_seconds": CASE_SECONDS, "overall_seconds": TOTAL_SECONDS, "child_output_bytes": OUTPUT_LIMIT,
                          "child_file_bytes": FILE_LIMIT, "cleanup_reserve_seconds": 5},
@@ -271,8 +280,7 @@ def main():
             raise RuntimeError("Cached Deepr wheel differs from its immutable pin")
         report.update(release=release, native_files=verify_native(args.native, release),
                       binary_sha256=sha256(checked_bytes(args.binary, 32 * 1024 * 1024)))
-        sources = ("Cargo.toml", "Cargo.lock", "handoff/stage.rs", "experiments/repeated-reads/main.rs", "experiments/repeated-reads/run.py")
-        report["consumer_sources"] = {name: sha256(checked_bytes(ROOT / name, OUTPUT_LIMIT)) for name in sources}
+        report["consumer_sources"] = {name: sha256(checked_bytes(ROOT / name, OUTPUT_LIMIT)) for name in CONSUMER}
         pins, _ = run_child([str(args.binary), "inventory", str(original)], deadline)
         verify_pins(pins, artifact, historical)
         report["pins"] = pins
@@ -306,6 +314,8 @@ def main():
         report["elapsed_seconds"] = time.monotonic() - started
         if report["elapsed_seconds"] >= TOTAL_SECONDS:
             raise RuntimeError("Overall experiment deadline exhausted")
+        if checkout(INPUTS) != identity:
+            raise RuntimeError("Checkout changed during the experiment")
         report["complete"] = len(report["cases"]) == 14
         checkpoint()
         print(f"Completed bounded repeated-read observations: {args.output}", flush=True)

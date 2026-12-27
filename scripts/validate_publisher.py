@@ -5,7 +5,6 @@ import hashlib
 import json
 import math
 import os
-from pathlib import Path
 import re
 import selectors
 import shlex
@@ -17,7 +16,9 @@ import tempfile
 import time
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
+from install_evidence import checkout, provenance
 from publisher_trace import TRACE_LIMIT, analyze_trace
 from release_pin import load_release
 
@@ -27,6 +28,12 @@ if sys.platform == "linux":
 
 ROOT = Path(__file__).resolve().parents[1]
 
+PUBLISHER_INPUTS = (
+    "Cargo.toml", "Cargo.lock", "handoff/stage.rs", "artifacts.json", "sealr-release.json",
+    "publisher-origin.json", "publisher/main.rs", "scripts/validate_publisher.py",
+    "scripts/publisher_trace.py", "scripts/test_publisher_content.py", "scripts/install_evidence.py",
+    "scripts/bundle.py",
+)
 FILENAME = "deepr_research-2.50.11-py3-none-any.whl"
 SOURCE_BYTES = 4_126_292
 SOURCE_URL = f"https://github.com/blisspixel/deepr/releases/download/v2.50.11/{FILENAME}"
@@ -169,6 +176,7 @@ def verify_trace(case, label, source, code, trace_directory):
     filename = f"{label}.strace"
     (trace_directory / filename).write_bytes(content)
     report = analyze_trace(content, source, code)
+    report["caller"] = str(source)
     report["artifact"] = f"publisher-traces/{filename}"
     return report
 
@@ -334,6 +342,7 @@ def main():
     tracer = args.strace.resolve(strict=True)
     tracer_version = subprocess.check_output([str(tracer), "--version"], text=True, timeout=10).splitlines()[0]
     subprocess.run([sys.executable, str(ROOT / "scripts/verify_source.py"), str(args.metadata)], check=True)
+    identity = checkout(PUBLISHER_INPUTS)
     release = load_release()
     artifacts = json.loads((ROOT / "artifacts.json").read_bytes())["artifacts"]
     artifacts = [artifact for artifact in artifacts if artifact["filename"] == FILENAME]
@@ -411,8 +420,11 @@ def main():
     require(bounded_read(manifest, 16 * 1024) == manifest_bytes, "Native package manifest was modified")
     if args.wheel_cache is not None:
         check_wheel_bytes(bounded_read(args.wheel_cache, SOURCE_BYTES))
+    require(checkout(PUBLISHER_INPUTS) == identity, "Publisher checkout changed")
     report = {
-        "schema": "sealr.downstream-publisher-report.v1",
+        "schema": "sealr.downstream-publisher-report.v2",
+        "checkout": identity,
+        "origin": provenance(),
         "release": release,
         "publisher_origin": json.loads((ROOT / "publisher-origin.json").read_bytes()),
         "tracer_version": tracer_version,
