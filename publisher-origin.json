@@ -19,12 +19,13 @@
     "The Rust stage include uses the exact tagged handoff copy; upstream repository test modules are omitted.",
     "The smoke uses downstream artifact and source contracts and records release and consumer provenance.",
     "A required bounded merged strace observes source opens and private deletion; offline hostile trace fixtures reject missing, truncated, escaped and overlapping evidence.",
-    "Synthetic controls and isolated application content omissions and additions run with both retention choices in a separate report."
+    "Synthetic controls and isolated application content omissions and additions run with both retention choices in a separate report.",
+    "New reports identify their checkout, run and trace caller for offline evidence checks."
   ],
   "adapted_files": {
     "publisher/main.rs": "f712f2d64ae84a2640315e7e9ac1e4794c99cd85d2d0007b3f1433181bbcfa21",
-    "scripts/validate_publisher.py": "ec7ba1fefe43a236fe450af258ea145086d0eb2de4bdce3930e6f188026b97b2",
+    "scripts/validate_publisher.py": "28c66ad641da63ff6d9aa26de7627ea560ff3d5bee02fa994f774c3e7ae6c27e",
     "scripts/publisher_trace.py": "bc0b74d26bb9cc77c391785d88b4bbb0f3824185de16c7d74e5f91d2f8a47533",
-    "scripts/test_publisher_content.py": "4790ee6551115caeac7b59304801d3f6fe1aa729781cd0bf8bb03b93fc98217e"
+    "scripts/test_publisher_content.py": "22157d1a8c00b1b08b672fb7414d56ae00d566065f0013aa8c1ed7294d5ca895"
   }
 }

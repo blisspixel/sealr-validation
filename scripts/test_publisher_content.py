@@ -4,16 +4,24 @@ import base64
 import hashlib
 import io
 import json
-from pathlib import Path
 import shutil
 import sys
 import tempfile
 import zipfile
+from pathlib import Path
 
+from install_evidence import checkout, provenance
 from validate_publisher import (
-    FILENAME, SEMANTIC_PATHS, bounded_read, command, refused_case, require, run, verifier_wrapper,
+    FILENAME,
+    PUBLISHER_INPUTS,
+    SEMANTIC_PATHS,
+    bounded_read,
+    command,
+    refused_case,
+    require,
+    run,
+    verifier_wrapper,
 )
-
 
 REQUIRED = (
     "deepr/web/frontend/dist/index.html",
@@ -102,6 +110,7 @@ def main(native, output):
     verifier = native / "sealr-identity-verifier"
     tracer = shutil.which("strace")
     require(tracer is not None, "Content observation requires strace")
+    identity = checkout(PUBLISHER_INPUTS)
     observations = {}
     with tempfile.TemporaryDirectory(prefix="publisher-content-") as tmp:
         root = Path(tmp)
@@ -122,7 +131,10 @@ def main(native, output):
                 )
                 failures.append({"changed_path": path, **result})
             observations[mode] = {"control": accepted, "refusals": failures}
-    output.write_text(json.dumps({"synthetic": True, "cases": observations}, indent=2) + "\n")
+    require(checkout(PUBLISHER_INPUTS) == identity, "Synthetic checkout changed")
+    report = {"schema": "sealr.synthetic-content.v1", "checkout": identity, "origin": provenance(),
+              "synthetic": True, "cases": observations}
+    output.write_text(json.dumps(report, indent=2) + "\n")
 
 
 if __name__ == "__main__":

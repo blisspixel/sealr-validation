@@ -148,8 +148,43 @@ inventory, both installation modes and three expected refusals. It checks the
 report bytes and recorded provenance without contacting GitHub. Timings are
 observations only. A passing check cannot authenticate the producer, prove a
 live rerun or establish independent adoption or runtime compatibility.
-Publisher traces, repeated reads and older reports remain separate. Missing
-historical provenance cannot be reconstructed by exporting an old report.
+The installation v2 manifest includes a summary and checks the job recorded
+in new v3 reports. Check older bundles with their own validation commit.
+
+### Preserve publisher evidence and repeated reads
+
+Download the publisher artifact before the 30-day retention period expires.
+Keep its directory structure, including both JSON reports, all five files in
+`publisher-traces/` and the generated `bundle.json`. Keep each suite and run separate.
+Use a clean checkout at the recorded validation commit. For local observations,
+use `export` once in the report directory, then run the corresponding check.
+
+!!!sh
+python3 scripts/bundle.py check /path/to/publisher --suite publisher
+python3 scripts/bundle.py export /path/to/reads --suite reads
+python3 scripts/bundle.py check /path/to/reads --suite reads
+!!!
+
+The publisher scope requires both released-wheel decisions, ten typed refusals,
+26 synthetic decisions and all five raw traces. It reanalyzes the trace bytes
+and compares the recorded summaries. Both reports must agree on checkout and
+local or CI origin, including CI job, run, URL and attempt. A missing synthetic
+report or trace fails the check. Repeated reads require a completed v2 report,
+the scheduled 14 cases and all 224 observations. The checker recomputes the
+summary. No elapsed-time threshold decides acceptance.
+
+To inspect the original local Alpha.15 repeated reads, copy the committed
+`experiments/repeated-reads/observed-linux-wsl-2026-09-13/report.json` into
+an empty directory. Use `--suite historical-reads` for export and check. This
+scope requires the exact committed bytes and reports the validation commit and
+run as unavailable. Other old reports do not acquire missing provenance.
+
+Each manifest lists the checked files, byte counts, SHA-256 values, case
+inventory and a human-readable summary. Only the named suite is covered.
+No command reruns the workload or authenticates its producer. Owner-maintained
+observations do not certify security, runtime behavior, performance or
+independent adoption. An installation check gives no publisher coverage and
+a publisher check gives no installation coverage.
 
 ## What comes next
 
