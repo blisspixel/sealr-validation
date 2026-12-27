@@ -1,8 +1,8 @@
 """Closed source and native release identity shared by acquisition and builds."""
 
 import json
-from pathlib import Path
 import re
+from pathlib import Path
 
 
 def load_release():

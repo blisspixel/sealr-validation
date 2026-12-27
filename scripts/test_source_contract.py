@@ -3,12 +3,11 @@
 import copy
 import hashlib
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -27,7 +26,7 @@ def main():
             path = root / "metadata.json"
             path.write_text(json.dumps(candidate), encoding="utf-8")
             result = subprocess.run([sys.executable, str(root / "scripts/verify_source.py"), str(path)],
-                                    capture_output=True, text=True, timeout=15)
+                                    capture_output=True, text=True, timeout=15, check=False)
             if expected is None:
                 if result.returncode != 0:
                     raise RuntimeError(f"Valid source contract failed: {result.stderr}")

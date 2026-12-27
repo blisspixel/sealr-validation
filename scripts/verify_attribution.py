@@ -6,10 +6,10 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 AUTHOR_NAME = "Nick Seal"
 AUTHOR_EMAIL = "32712898+blisspixel@users.noreply.github.com"

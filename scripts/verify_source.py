@@ -2,13 +2,12 @@
 
 import hashlib
 import json
-from pathlib import Path
 import sys
 import tomllib
+from pathlib import Path
 
-from release_pin import load_release
 from publisher_contract import verify_publisher
-
+from release_pin import load_release
 
 ROOT = Path(__file__).resolve().parents[1]
 metadata = json.loads(Path(sys.argv[1]).read_bytes())

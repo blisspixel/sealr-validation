@@ -34,6 +34,10 @@ already exercise the source, so this is a warm-cache experiment.
 
 ## Reproduce using cached Linux artifacts
 
+The Linux runner requires `/usr/bin/prlimit` from util-linux. It sets both
+file size limits before starting each workload. The wall time includes
+this launch step. Use the same runner revision for paired comparisons.
+
 Build outside the measurement window, then leave other builds and tests idle.
 Use the native Linux filesystem for the private temporary source; the runner
 uses `/tmp`. The source and native archive caches must already be populated by
