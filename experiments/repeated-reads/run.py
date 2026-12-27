@@ -17,7 +17,7 @@ import sys
 import tarfile
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -77,11 +77,6 @@ def reap(deadline):
         time.sleep(0.01)
 
 
-def child_limits():
-    import resource
-    resource.setrlimit(resource.RLIMIT_FSIZE, (FILE_LIMIT, FILE_LIMIT))
-
-
 def run_child(command, global_deadline, case_seconds=CASE_SECONDS):
     if children():
         raise RuntimeError("Unexpected existing child before experiment case")
@@ -90,8 +85,10 @@ def run_child(command, global_deadline, case_seconds=CASE_SECONDS):
     if started >= deadline:
         raise RuntimeError("Overall experiment deadline exhausted")
     collected = {"stdout": bytearray(), "stderr": bytearray()}
-    child = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                             start_new_session=True, preexec_fn=child_limits)
+    # Set both limits before exec without running Python in a forked child.
+    limited = ["/usr/bin/prlimit", f"--fsize={FILE_LIMIT}:{FILE_LIMIT}", "--", *command]
+    child = subprocess.Popen(limited, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             start_new_session=True)
     try:
         with selectors.DefaultSelector() as selector:
             for name, stream in (("stdout", child.stdout), ("stderr", child.stderr)):
@@ -117,7 +114,7 @@ def run_child(command, global_deadline, case_seconds=CASE_SECONDS):
             raise RuntimeError(f"Experiment child exited {status}: " + collected["stderr"].decode(errors="replace")[:2000])
         report = json.loads(collected["stdout"])
         if not isinstance(report, dict):
-            raise RuntimeError("Experiment child did not return a JSON object")
+            raise TypeError("Experiment child did not return a JSON object")
         return report, time.monotonic() - started
     except BaseException:
         try:
@@ -256,7 +253,7 @@ def main():
     identity = checkout(INPUTS)
     report = {"schema": "sealr.repeated-read-experiment.v2", "complete": False,
               "checkout": identity, "origin": provenance(),
-              "observed_at": datetime.now(timezone.utc).isoformat(), "project": "deepr",
+              "observed_at": datetime.now(UTC).isoformat(), "project": "deepr",
               "bounds": {"case_seconds": CASE_SECONDS, "overall_seconds": TOTAL_SECONDS, "child_output_bytes": OUTPUT_LIMIT,
                          "child_file_bytes": FILE_LIMIT, "cleanup_reserve_seconds": 5},
               "design": {"warmup_pairs": 1, "measured_pairs": 6, "passes": 2, "paths": 8, "order_seed": SEED},

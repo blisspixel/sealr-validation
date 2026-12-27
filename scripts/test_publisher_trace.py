@@ -1,12 +1,11 @@
 """Offline counterexamples for the bounded publisher source-open trace proof."""
 
-import unittest
 import sys
 import tempfile
+import unittest
 from pathlib import Path
 
 from publisher_trace import analyze_trace
-
 
 CALLER = "/input/demo.whl"
 PREFIX = '10 execve("/publisher", ["/publisher"], 0x123 /* 1 var */) = 0\n10 openat(AT_FDCWD, "/input/demo.whl", O_RDONLY) = 3</input/demo.whl>\n10 openat(AT_FDCWD, "/private/demo.whl", O_RDONLY) = 4</private/demo.whl>\n'
@@ -72,14 +71,15 @@ class TraceTests(unittest.TestCase):
     @unittest.skipUnless(sys.platform == "linux", "capture limits apply to the Linux observer")
     def test_live_output_limit_terminates_the_process(self):
         from validate_publisher import run
-        with tempfile.TemporaryDirectory() as temporary:
-            with self.assertRaisesRegex(RuntimeError, "exceeded one MiB during capture"):
-                run([sys.executable, "-c", 'import os; os.write(1, b"x" * (2 * 1024 * 1024))'], Path(temporary))
+        with tempfile.TemporaryDirectory() as temporary, self.assertRaisesRegex(
+            RuntimeError, "exceeded one MiB during capture"
+        ):
+            run([sys.executable, "-c", 'import os; os.write(1, b"x" * (2 * 1024 * 1024))'], Path(temporary))
 
     @unittest.skipUnless(sys.platform == "linux", "file limits apply to the Linux observer")
     def test_inherited_file_limit_prevents_unbounded_trace_growth(self):
-        from validate_publisher import run
         from publisher_trace import TRACE_LIMIT
+        from validate_publisher import run
         with tempfile.TemporaryDirectory() as temporary:
             code, _, _ = run([sys.executable, "-c", f'f = open("oversized", "wb"); f.write(b"x" * {TRACE_LIMIT + 1}); f.flush()'], Path(temporary))
             self.assertNotEqual(code, 0)

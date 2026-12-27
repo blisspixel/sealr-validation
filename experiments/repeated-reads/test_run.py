@@ -4,12 +4,11 @@ import copy
 import ctypes
 import importlib.util
 import math
-from pathlib import Path
 import platform
 import sys
 import time
 import unittest
-
+from pathlib import Path
 
 SPEC = importlib.util.spec_from_file_location("read_probe_run", Path(__file__).with_name("run.py"))
 RUN = importlib.util.module_from_spec(SPEC)
@@ -88,6 +87,22 @@ class ProcessBoundsTests(unittest.TestCase):
     def test_valid_child_is_reaped(self):
         report, _ = self.run_python("print('{\"ok\":true}')")
         self.assertEqual(report, {"ok": True})
+        self.assertEqual(RUN.children(), [])
+
+    def test_child_limits_are_hard_and_do_not_change_parent(self):
+        import resource
+
+        before = resource.getrlimit(resource.RLIMIT_FSIZE)
+        report, _ = self.run_python(
+            "import json,resource; print(json.dumps(dict(limits=resource.getrlimit(resource.RLIMIT_FSIZE))))"
+        )
+        self.assertEqual(report["limits"], [RUN.FILE_LIMIT, RUN.FILE_LIMIT])
+        self.assertEqual(resource.getrlimit(resource.RLIMIT_FSIZE), before)
+        self.assertEqual(RUN.children(), [])
+
+    def test_non_object_output_is_rejected_and_reaped(self):
+        with self.assertRaisesRegex(TypeError, "JSON object"):
+            self.run_python("print('[]')")
         self.assertEqual(RUN.children(), [])
 
     def test_output_limit_terminates_and_reaps(self):

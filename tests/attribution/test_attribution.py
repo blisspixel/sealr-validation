@@ -1,11 +1,11 @@
 import importlib.util
 import json
 import os
-from pathlib import Path
-import subprocess
 import shutil
+import subprocess
 import tempfile
 import unittest
+from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts/verify_attribution.py"
 spec = importlib.util.spec_from_file_location("verify_attribution", SCRIPT)
@@ -123,7 +123,7 @@ class GitMetadataTests(unittest.TestCase):
     def attempt_commit(self, *args):
         return subprocess.run(
             ["git", "-C", str(self.root), "commit", "--allow-empty", *args],
-            capture_output=True, env=self.env,
+            capture_output=True, env=self.env, check=False,
         )
 
     def test_commit_hook_accepts_sole_author(self):

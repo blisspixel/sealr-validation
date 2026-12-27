@@ -3,7 +3,6 @@
 import hashlib
 import re
 
-
 TRACE_LIMIT = 4 * 1024 * 1024
 FILE_CALLS = {"open", "openat", "openat2", "unlink", "unlinkat"}
 OPEN_CALLS = {"open", "openat", "openat2"}

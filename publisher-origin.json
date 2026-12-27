@@ -20,12 +20,13 @@
     "The smoke uses downstream artifact and source contracts and records release and consumer provenance.",
     "A required bounded merged strace observes source opens and private deletion; offline hostile trace fixtures reject missing, truncated, escaped and overlapping evidence.",
     "Synthetic controls and isolated application content omissions and additions run with both retention choices in a separate report.",
-    "New reports identify their checkout, run and trace caller for offline evidence checks."
+    "New reports identify their checkout, run and trace caller for offline evidence checks.",
+    "The Linux observer starts the tracer under prlimit so the tracer and all its descendants inherit both file size limits without a Python post-fork callback."
   ],
   "adapted_files": {
     "publisher/main.rs": "f712f2d64ae84a2640315e7e9ac1e4794c99cd85d2d0007b3f1433181bbcfa21",
-    "scripts/validate_publisher.py": "28c66ad641da63ff6d9aa26de7627ea560ff3d5bee02fa994f774c3e7ae6c27e",
-    "scripts/publisher_trace.py": "bc0b74d26bb9cc77c391785d88b4bbb0f3824185de16c7d74e5f91d2f8a47533",
+    "scripts/validate_publisher.py": "1e985b858ac3c9ed602d224c2d05de2b26bbeaaa9c544707ec619a708fe228d7",
+    "scripts/publisher_trace.py": "42c4b8f7000769ceff93aa0ad6ced26d321f2741f491cb16f191f2433cf859f8",
     "scripts/test_publisher_content.py": "22157d1a8c00b1b08b672fb7414d56ae00d566065f0013aa8c1ed7294d5ca895"
   }
 }

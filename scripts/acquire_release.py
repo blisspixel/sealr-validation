@@ -1,9 +1,9 @@
 """Authenticate a pinned native Sealr release before extraction or execution."""
 
 import argparse
-from pathlib import Path
 import subprocess
 import tarfile
+from pathlib import Path
 
 from acquire import acquire
 from release_pin import load_release

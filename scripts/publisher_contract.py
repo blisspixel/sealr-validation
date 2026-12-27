@@ -4,7 +4,6 @@ import hashlib
 import json
 import re
 
-
 BASELINES = {"crates/sealr/examples/deepr_content_gate/main.rs", "scripts/verify_deepr_content_gate.py"}
 ADAPTED = {"publisher/main.rs", "scripts/validate_publisher.py", "scripts/publisher_trace.py",
            "scripts/test_publisher_content.py"}

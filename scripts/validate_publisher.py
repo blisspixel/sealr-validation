@@ -22,10 +22,6 @@ from install_evidence import checkout, provenance
 from publisher_trace import TRACE_LIMIT, analyze_trace
 from release_pin import load_release
 
-if sys.platform == "linux":
-    import resource
-
-
 ROOT = Path(__file__).resolve().parents[1]
 
 PUBLISHER_INPUTS = (
@@ -119,25 +115,19 @@ def kill_session_groups(session):
             pass
 
 
-def child_file_limit():
-    # The fixed 4,126,292-byte wheel fits below this ceiling. The same hard
-    # limit bounds strace output and files written by every inherited child.
-    resource.setrlimit(resource.RLIMIT_FSIZE, (TRACE_LIMIT, TRACE_LIMIT))
-
-
 def run(command, case, tracer=None):
     if tracer is not None:
         command = [str(tracer), "-f", "-q", "-s", "4096", "-yy", "-e",
                    "trace=open,openat,openat2,unlink,unlinkat,process,chdir,fchdir",
                    "-o", str(case / "source-opens.strace"), "--", *command]
+    # Limit the tracer as well as its descendants, before any trace is opened.
     with subprocess.Popen(
-        command,
+        ["/usr/bin/prlimit", f"--fsize={TRACE_LIMIT}:{TRACE_LIMIT}", "--", *command],
         cwd=case,
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         start_new_session=True,
-        preexec_fn=child_file_limit,
     ) as child:
         captured = {"stdout": bytearray(), "stderr": bytearray()}
         deadline = time.monotonic() + DEADLINE_SECONDS
