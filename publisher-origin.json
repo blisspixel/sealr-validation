@@ -1,21 +1,21 @@
 {
   "schema": "sealr.adapted-public-publisher.v1",
   "repository": "https://github.com/blisspixel/sealr",
-  "release_commit": "fd158e06bb25287adf93977f4a9b86c48b3723aa",
+  "release_commit": "603239ebc91e18abb96d753f6ab08c2e6550eeba",
   "released_baseline": {
-    "crates/sealr/examples/deepr_content_gate/main.rs": "ff9d7ba0af2d3de1a3aeb04d5140357c775f3b0bd7f33ba8f036db45c6677059",
+    "crates/sealr/examples/deepr_content_gate/main.rs": "9d9e81d6ce3e850ed6b09045cba4726058a9d9d983037fdd4e7fd65602f16918",
     "scripts/verify_deepr_content_gate.py": "7f4e3cffee2911d0832067f119d96db899742f0a0a48e9f06459bcadad1774eb"
   },
   "adaptation_input": {
-    "commit": "fd158e06bb25287adf93977f4a9b86c48b3723aa",
+    "commit": "603239ebc91e18abb96d753f6ab08c2e6550eeba",
     "publication": "released",
     "files": {
-      "crates/sealr/examples/deepr_content_gate/main.rs": "ff9d7ba0af2d3de1a3aeb04d5140357c775f3b0bd7f33ba8f036db45c6677059",
+      "crates/sealr/examples/deepr_content_gate/main.rs": "9d9e81d6ce3e850ed6b09045cba4726058a9d9d983037fdd4e7fd65602f16918",
       "scripts/verify_deepr_content_gate.py": "7f4e3cffee2911d0832067f119d96db899742f0a0a48e9f06459bcadad1774eb"
     }
   },
   "changes": [
-    "Typed admission, verification and effect checks plus structured failure reports come from the published Alpha.17 example.",
+    "Typed admission, verification and effect checks plus structured failure reports come from the published Alpha.21 example.",
     "The Rust stage include uses the exact tagged handoff copy; upstream repository test modules are omitted.",
     "The smoke uses downstream artifact and source contracts and records release and consumer provenance.",
     "A required bounded merged strace observes source opens and private deletion; offline hostile trace fixtures reject missing, truncated, escaped and overlapping evidence.",
@@ -24,7 +24,7 @@
     "The Linux observer starts the tracer under prlimit so the tracer and all its descendants inherit both file size limits without a Python post-fork callback."
   ],
   "adapted_files": {
-    "publisher/main.rs": "f712f2d64ae84a2640315e7e9ac1e4794c99cd85d2d0007b3f1433181bbcfa21",
+    "publisher/main.rs": "0936dcca32d5caf52687a7a623ddb99d9f68dcc0b132f6e31ea7aae1d653845d",
     "scripts/validate_publisher.py": "1e985b858ac3c9ed602d224c2d05de2b26bbeaaa9c544707ec619a708fe228d7",
     "scripts/publisher_trace.py": "42c4b8f7000769ceff93aa0ad6ced26d321f2741f491cb16f191f2433cf859f8",
     "scripts/test_publisher_content.py": "22157d1a8c00b1b08b672fb7414d56ae00d566065f0013aa8c1ed7294d5ca895"

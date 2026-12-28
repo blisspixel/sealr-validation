@@ -1,7 +1,7 @@
 //! Portable public-API checks complement the authenticated Linux installation.
 
-use sealr::wheel::{evaluate_wheel, WheelEvaluation, WheelLimits};
-use sealr::{apply_with_options, ApplyOptions, Policy, Request, Source, ZipInterpretationProfile};
+use sealr::wheel::{WheelEvaluation, WheelLimits, evaluate_wheel};
+use sealr::{ApplyOptions, Policy, Request, Source, ZipInterpretationProfile, apply_with_options};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{fs, path::PathBuf, time::SystemTime};

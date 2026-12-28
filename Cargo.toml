@@ -7,13 +7,13 @@ license = "Apache-2.0"
 publish = false
 
 [dependencies]
-sealr = { git = "https://github.com/blisspixel/sealr", rev = "fd158e06bb25287adf93977f4a9b86c48b3723aa", version = "=0.1.0-alpha.17" }
+sealr = { git = "https://github.com/blisspixel/sealr", rev = "603239ebc91e18abb96d753f6ab08c2e6550eeba", version = "=0.1.0-alpha.21" }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 sha2 = "0.11"
 
 [target.'cfg(unix)'.dependencies]
-libc = "=0.2.175"
+libc = "=0.2.189"
 
 [[bin]]
 name = "sealr-validation"

@@ -9,10 +9,10 @@ use std::process::{Command, ExitStatus, Stdio};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use sealr::wheel::{
-    realize_identity, ExecutableDisposition, InstallScheme, InstallTransform, RealizedOutput,
-    RecordBinding, WheelArtifactIR, WheelIdentities, WheelInstallPlan,
+    ExecutableDisposition, InstallScheme, InstallTransform, RealizedOutput, RecordBinding,
+    WheelArtifactIR, WheelIdentities, WheelInstallPlan, realize_identity,
 };
-use sealr::{MemberKind, VerifiedArchive};
+use sealr::{MAX_BATCH_READ_MEMBERS, MAX_BATCH_READ_TOTAL_BYTES, MemberKind, VerifiedArchive};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -270,39 +270,64 @@ pub fn prepare_wheel_source<'a>(
     }
 
     let mut members = Vec::with_capacity(preflight.len());
-    for (index, member, size, digest, record) in preflight {
-        let bytes = archive.read_member(&member.canonical_path, MAX_MEMBER_BYTES)?;
-        if u64::try_from(bytes.len()).ok() != Some(size) || hex_sha256(&bytes) != digest {
-            return Err(format!(
-                "verified read disagrees with bound evidence for {}",
-                member.canonical_path
-            )
-            .into());
+    let mut start = 0;
+    while start < preflight.len() {
+        let mut end = start;
+        let mut batch_total = 0_u64;
+        while end < preflight.len() && end - start < MAX_BATCH_READ_MEMBERS {
+            let next_total = batch_total
+                .checked_add(preflight[end].2)
+                .ok_or("verified batch member byte total overflowed")?;
+            if next_total > MAX_BATCH_READ_TOTAL_BYTES {
+                break;
+            }
+            batch_total = next_total;
+            end += 1;
         }
-        let blob = format!("{index:06}.bin");
-        write_new(&members_root.join(&blob), &bytes)?;
-        let (record_hash, record_size) = match record {
-            Some(record) => (
-                record_hash(record)?,
-                record
-                    .size
-                    .map_or_else(String::new, |value| value.to_string()),
-            ),
-            None => (String::new(), String::new()),
-        };
-        members.push(HandoffMember {
-            index,
-            path: member.canonical_path.clone(),
-            blob,
-            sha256: digest,
-            size,
-            record_hash,
-            record_size,
-            executable: member
-                .container_facts()
-                .ok_or("wheel member lacks container facts")?
-                .unix_regular_executable(),
-        });
+        let chunk = &preflight[start..end];
+        let batch_paths: Vec<&str> = chunk
+            .iter()
+            .map(|(_, member, _, _, _)| member.canonical_path.as_str())
+            .collect();
+        let batch_bytes =
+            archive.read_members_batch(&batch_paths, MAX_MEMBER_BYTES, batch_total)?;
+        if batch_bytes.len() != chunk.len() {
+            return Err("verified batch read returned mismatched member count".into());
+        }
+        for ((index, member, size, digest, record), bytes) in chunk.iter().zip(batch_bytes) {
+            if u64::try_from(bytes.len()).ok() != Some(*size) || hex_sha256(&bytes) != *digest {
+                return Err(format!(
+                    "verified read disagrees with bound evidence for {}",
+                    member.canonical_path
+                )
+                .into());
+            }
+            let blob = format!("{index:06}.bin");
+            write_new(&members_root.join(&blob), &bytes)?;
+            let (record_hash, record_size) = match record {
+                Some(record) => (
+                    record_hash(record)?,
+                    record
+                        .size
+                        .map_or_else(String::new, |value| value.to_string()),
+                ),
+                None => (String::new(), String::new()),
+            };
+            members.push(HandoffMember {
+                index: *index,
+                path: member.canonical_path.clone(),
+                blob,
+                sha256: digest.clone(),
+                size: *size,
+                record_hash,
+                record_size,
+                executable: member
+                    .container_facts()
+                    .ok_or("wheel member lacks container facts")?
+                    .unix_regular_executable(),
+            });
+        }
+        start = end;
     }
 
     let effective_data_dir = artifact.data_root.clone().unwrap_or_else(|| {
@@ -970,10 +995,12 @@ mod child_deadline_tests {
         )
         .expect_err("poll failure must fail closed");
         assert!(error.to_string().contains("child status polling failed"));
-        assert!(child
-            .try_wait()
-            .expect("postcondition poll succeeds")
-            .is_some());
+        assert!(
+            child
+                .try_wait()
+                .expect("postcondition poll succeeds")
+                .is_some()
+        );
     }
 
     #[test]
@@ -990,10 +1017,12 @@ mod child_deadline_tests {
         let detail = error.to_string();
         assert!(detail.contains("injected group termination failure"));
         assert!(detail.contains("direct-child termination: succeeded"));
-        assert!(child
-            .try_wait()
-            .expect("postcondition poll succeeds")
-            .is_some());
+        assert!(
+            child
+                .try_wait()
+                .expect("postcondition poll succeeds")
+                .is_some()
+        );
     }
 
     #[test]
@@ -1029,9 +1058,11 @@ mod child_deadline_tests {
             terminate_process_group,
         )
         .expect_err("deadline must fail closed");
-        assert!(error
-            .to_string()
-            .contains("process-group termination: succeeded"));
+        assert!(
+            error
+                .to_string()
+                .contains("process-group termination: succeeded")
+        );
         std::thread::sleep(Duration::from_millis(600));
         assert!(
             !escaped.exists(),

@@ -106,6 +106,8 @@ class BundleTests(unittest.TestCase):
             schema="sealr.downstream-publisher-report.v2",
             checkout=self.identity,
             origin=ORIGIN,
+            release=self.identity["release"],
+            native_release_version=self.identity["release"]["version"],
             publisher_origin=json.loads((ROOT / "publisher-origin.json").read_bytes()),
         )
         for row in [*doc["accepted"].values(), doc["refused"][-1]]:

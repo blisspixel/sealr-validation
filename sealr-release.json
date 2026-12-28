@@ -1,12 +1,12 @@
 {
   "schema": "sealr.immutable-release-pin.v1",
-  "version": "0.1.0-alpha.17",
-  "tag": "v0.1.0-alpha.17",
-  "commit": "fd158e06bb25287adf93977f4a9b86c48b3723aa",
+  "version": "0.1.0-alpha.21",
+  "tag": "v0.1.0-alpha.21",
+  "commit": "603239ebc91e18abb96d753f6ab08c2e6550eeba",
   "native": {
-    "filename": "sealr-0.1.0-alpha.17-x86_64-unknown-linux-gnu.tar.gz",
-    "url": "https://github.com/blisspixel/sealr/releases/download/v0.1.0-alpha.17/sealr-0.1.0-alpha.17-x86_64-unknown-linux-gnu.tar.gz",
-    "bytes": 3023161,
-    "sha256": "c4c5cc996b2ea40ebfe732aa6d8e4fccd8693c46f9d92e2175a9feb64118bd01"
+    "filename": "sealr-0.1.0-alpha.21-x86_64-unknown-linux-gnu.tar.gz",
+    "url": "https://github.com/blisspixel/sealr/releases/download/v0.1.0-alpha.21/sealr-0.1.0-alpha.21-x86_64-unknown-linux-gnu.tar.gz",
+    "bytes": 3288907,
+    "sha256": "48cbd5d87ae72c4b2e49770f787200afe57701441093a69c8c3c159b987f1715"
   }
 }
