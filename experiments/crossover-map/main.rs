@@ -434,14 +434,13 @@ fn peak_rss_bytes() -> u64 {
     {
         if let Ok(status) = fs::read_to_string("/proc/self/status") {
             for line in status.lines() {
-                if let Some(rest) = line.strip_prefix("VmHWM:") {
-                    if let Some(kb) = rest
+                if let Some(rest) = line.strip_prefix("VmHWM:")
+                    && let Some(kb) = rest
                         .split_whitespace()
                         .next()
                         .and_then(|value| value.parse::<u64>().ok())
-                    {
-                        return kb.saturating_mul(1024);
-                    }
+                {
+                    return kb.saturating_mul(1024);
                 }
             }
         }
