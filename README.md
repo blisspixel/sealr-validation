@@ -45,6 +45,12 @@ compares individual reads, supported batch reads, and bounded retention across
 all three pinned wheels under separated phase timings, parity/refusal gates,
 memory budgets, and leave-one-wheel-out evaluation without changing defaults.
 
+The [paired batch-handoff comparison](experiments/batch-handoff/README.md)
+pairs per-member (`read_member`) and published batch-read (`read_members_batch`)
+staging across unretained and retained modes and both `inspect` and `materialize`
+origins in alternating order with fail-closed identity, refusal, and post-boundary
+wheel-open gates.
+
 [`artifacts.json`](artifacts.json) pins each download URL, byte length, SHA-256,
 provenance URL, member count, plan count, and measured semantic artifact identity.
 Wheel bytes are acquired during validation and are not redistributed here.
