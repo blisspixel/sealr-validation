@@ -34,3 +34,7 @@ path = "experiments/repeated-reads/main.rs"
 [[bin]]
 name = "crossover-map-probe"
 path = "experiments/crossover-map/main.rs"
+
+[[bin]]
+name = "batch-handoff-compare"
+path = "experiments/batch-handoff/main.rs"
