@@ -4,13 +4,13 @@
 #[allow(dead_code)]
 mod stage;
 
-use sealr::wheel::{evaluate_wheel, WheelEvaluation, WheelLimits};
+use sealr::wheel::{WheelEvaluation, WheelLimits, evaluate_wheel};
 use sealr::{
-    apply_supervised, apply_with_options, ApplyOptions, LinuxWorker, MemberKind, Policy, Request,
-    RetentionPlan, Source, ZipInterpretationProfile,
+    ApplyOptions, LinuxWorker, MemberKind, Policy, Request, RetentionPlan, Source,
+    ZipInterpretationProfile, apply_supervised, apply_with_options,
 };
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, OpenOptions};
 use std::io::Write;
