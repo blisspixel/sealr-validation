@@ -40,6 +40,11 @@ includes the complete report and three raw traces; it is not a remote CI result.
 The [controlled repeated-read experiment](experiments/repeated-reads/README.md)
 measures a fixed working set through the released Linux helper.
 
+The [paired crossover-map experiment](experiments/crossover-map/README.md)
+compares individual reads, supported batch reads, and bounded retention across
+all three pinned wheels under separated phase timings, parity/refusal gates,
+memory budgets, and leave-one-wheel-out evaluation without changing defaults.
+
 [`artifacts.json`](artifacts.json) pins each download URL, byte length, SHA-256,
 provenance URL, member count, plan count, and measured semantic artifact identity.
 Wheel bytes are acquired during validation and are not redistributed here.

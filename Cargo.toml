@@ -30,3 +30,7 @@ path = "publisher/main.rs"
 [[bin]]
 name = "repeated-read-probe"
 path = "experiments/repeated-reads/main.rs"
+
+[[bin]]
+name = "crossover-map-probe"
+path = "experiments/crossover-map/main.rs"
